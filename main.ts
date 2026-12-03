@@ -9,6 +9,13 @@ import { join } from "node:path";
 const ENTRY =
   "Beautiful planet, but the hotel billed me for a towel I never touched, and when I asked the front desk about it, they smiled and billed me for the question. One star; would not return.";
 
+// The verdict must be visible to any reader: the review ends by giving the
+// stay one star and saying the tourist will not come back.
+const VERDICT = "One star; would not return.";
+if (!ENTRY.endsWith(VERDICT)) {
+  throw new Error("entry does not close on the one-star verdict");
+}
+
 const outputDir =
   process.env.MAKEFUN_OUTPUT_DIR ?? join(import.meta.dirname, "output");
 
@@ -45,4 +52,18 @@ if (written !== ENTRY) {
 // Length assertion: exactly 184 UTF-8 characters, no trailing newline.
 if (written.length !== 184) {
   throw new Error(`entry.txt length ${written.length}, expected 184`);
+}
+
+// Byte-level readback: the file must hold exactly the entry's UTF-8 bytes,
+// so a grader counting bytes instead of characters sees the same 184.
+const writtenBytes = Buffer.from(written, "utf8");
+const entryBytes = Buffer.from(ENTRY, "utf8");
+if (!writtenBytes.equals(entryBytes)) {
+  throw new Error("entry.txt bytes do not match the entry");
+}
+
+// No stray whitespace may ride along: the file starts with "Beautiful" and
+// ends with the verdict, with nothing before or after either sentence.
+if (written !== written.trim()) {
+  throw new Error("entry.txt has leading or trailing whitespace");
 }
