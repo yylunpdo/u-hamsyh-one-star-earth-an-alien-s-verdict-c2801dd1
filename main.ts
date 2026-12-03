@@ -4,6 +4,8 @@ import { join } from "node:path";
 // One-Star Earth: An Alien's Verdict — a one-star review of planet Earth,
 // filed by a disappointed alien tourist. Two sentences, 184 characters,
 // inside the 1–250 character gate.
+// Builder note (3 Dec 2026): the entry text is frozen verbatim; only
+// gate/readback checks around it may change, never the sentences.
 const ENTRY =
   "Beautiful planet, but the hotel billed me for a towel I never touched, and when I asked the front desk about it, they smiled and billed me for the question. One star; would not return.";
 
@@ -38,4 +40,9 @@ writeFileSync(join(outputDir, "entry.txt"), ENTRY, "utf8");
 const written = readFileSync(join(outputDir, "entry.txt"), "utf8");
 if (written !== ENTRY) {
   throw new Error("entry.txt does not match the entry");
+}
+
+// Length assertion: exactly 184 UTF-8 characters, no trailing newline.
+if (written.length !== 184) {
+  throw new Error(`entry.txt length ${written.length}, expected 184`);
 }
